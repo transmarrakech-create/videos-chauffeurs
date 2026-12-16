@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#a32a26">
+<title>Vidéos Trans Marrakech</title>
+<link rel="icon" href="icone-32.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+  :root { --rouge: #a32a26; --encre: #1d1c1a; --gris: #6b6862; --fond: #f6f3ee; --vert: #2e7d4f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 22px 18px 40px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header img { width: 230px; max-width: 80%; height: auto; }
+  h1 { font-size: 24px; margin: 14px 0 0; }
+  .carte { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  input[type=text] { width: 100%; font-size: 20px; padding: 14px; border: 2px solid #d9d4cc; border-radius: 12px; background: #fff; color: var(--encre); }
+  input[type=text]:focus { outline: none; border-color: var(--rouge); }
+  .bouton { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--rouge); color: #fff; font-size: 22px; font-weight: 700; padding: 20px 14px; cursor: pointer; }
+  .bouton:active { transform: scale(.98); }
+  .bouton.discret { background: #fff; color: var(--rouge); border: 2px solid var(--rouge); font-size: 17px; padding: 10px; margin-top: 10px; }
+  .erreur { color: var(--rouge); font-weight: 600; margin: 10px 0 0; }
+  .cache { display: none !important; }
+  #fichier { position: absolute; left: -9999px; }
+  .envoi { border-top: 1px solid #ece7df; padding: 14px 0 4px; }
+  .envoi:first-child { border-top: 0; padding-top: 0; }
+  .nom { font-weight: 600; word-break: break-all; }
+  .barre { height: 14px; background: #ece7df; border-radius: 7px; overflow: hidden; margin: 8px 0 6px; }
+  .barre i { display: block; height: 100%; width: 0; background: var(--rouge); transition: width .3s; }
+  .envoi.recue .barre i { background: var(--vert); }
+  .etat { color: var(--gris); font-size: 15px; }
+  .envoi.recue .etat { color: var(--vert); font-weight: 700; }
+  .envoi.echec .etat { color: var(--rouge); font-weight: 600; }
+  #merci { text-align: center; color: var(--vert); font-size: 20px; font-weight: 700; }
+  ul.regles { margin: 0; padding-left: 20px; }
+  ul.regles li { margin: 4px 0; }
+  .note { color: var(--gris); font-size: 14px; text-align: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.svg" alt="Trans Marrakech">
+    <h1>Envoyer une vidéo</h1>
+  </header>
+
+  <div id="lien-casse" class="carte cache">
+    <p class="erreur" id="lien-casse-texte">Ce lien est incomplet. Redemandez le lien à Trans Marrakech.</p>
+  </div>
+
+  <div id="formulaire" class="cache">
+    <div class="carte">
+      <label for="prenom">Votre prénom</label>
+      <input type="text" id="prenom" autocomplete="given-name" autocapitalize="words" maxlength="40" placeholder="Ex. Youssef">
+    </div>
+
+    <div class="carte">
+      <button type="button" class="bouton" id="choisir">Choisir une vidéo</button>
+      <input type="file" id="fichier" accept="video/*" multiple>
+      <p class="erreur cache" id="erreur"></p>
+    </div>
+
+    <div class="carte cache" id="envois"></div>
+    <p id="merci" class="cache"></p>
+
+    <div class="carte">
+      <ul class="regles">
+        <li>Jamais en conduisant.</li>
+        <li>Téléphone à la verticale, 10 à 20 secondes.</li>
+        <li>De jour, soleil dans le dos, sans zoom.</li>
+        <li>Radio coupée, pas de visage de client.</li>
+        <li>Gardez cette page ouverte jusqu'à « Reçue ».</li>
+      </ul>
+    </div>
+    <p class="note">Ajoutez cette page à l'écran d'accueil de votre téléphone pour la retrouver.</p>
+  </div>
+</main>
+
+<script src="envoi.js"></script>
+<script>
+var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBqX3wJlllZYOz-H8GMElwu49C1P9oiJYoh6AJFosN0zg/exec"; // adresse /exec de l'application web, posée par construire.mjs
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var cle = params.get('c') || '';
+  try {
+    if (cle) localStorage.setItem('depot-cle', cle); else cle = localStorage.getItem('depot-cle') || '';
+  } catch (e) {}
+
+  if (!ADRESSE || !cle || typeof EnvoiVideo === 'undefined') {
+    if (!ADRESSE) $('lien-casse-texte').textContent = 'Cette page n\'est pas encore branchée.';
+    $('lien-casse').classList.remove('cache');
+    return;
+  }
+  $('formulaire').classList.remove('cache');
+
+  var champ = $('prenom');
+  try { champ.value = localStorage.getItem('depot-prenom') || ''; } catch (e) {}
+  champ.addEventListener('input', function () {
+    try { localStorage.setItem('depot-prenom', champ.value.trim()); } catch (e) {}
+    if (champ.value.trim()) cacherErreur();
+  });
+
+  var appareil = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'autre';
+  var file = [], enCours = false, verrouEcran = null;
+
+  function montrerErreur(t) { $('erreur').textContent = t; $('erreur').classList.remove('cache'); }
+  function cacherErreur() { $('erreur').classList.add('cache'); }
+  function mo(octets) { return octets < 1048576 ? '< 1 Mo' : Math.round(octets / 1048576) + ' Mo'; }
+
+  $('choisir').addEventListener('click', function () {
+    if (!champ.value.trim()) { montrerErreur('Écrivez d\'abord votre prénom.'); champ.focus(); return; }
+    cacherErreur();
+    $('fichier').click();
+  });
+
+  $('fichier').addEventListener('change', function () {
+    var choisis = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    choisis.forEach(function (f) { file.push(ligne(f)); });
+    if (choisis.length) { $('merci').classList.add('cache'); suivant(); }
+  });
+
+  function ligne(f) {
+    var div = document.createElement('div');
+    div.className = 'envoi';
+    div.innerHTML = '<div class="nom"></div><div class="barre"><i></i></div><div class="etat">En attente</div>';
+    div.querySelector('.nom').textContent = f.name + ' (' + mo(f.size) + ')';
+    $('envois').appendChild(div);
+    $('envois').classList.remove('cache');
+    return { fichier: f, div: div };
+  }
+
+  async function suivant() {
+    if (enCours) return;
+    var item = file.shift();
+    if (!item) {
+      relacherEcran();
+      if ($('envois').querySelector('.echec')) return;
+      var prenom = champ.value.trim();
+      $('merci').textContent = 'Merci ' + prenom + ', c\'est bien reçu.';
+      $('merci').classList.remove('cache');
+      return;
+    }
+    enCours = true;
+    garderEcran();
+    var barre = item.div.querySelector('.barre i'), etat = item.div.querySelector('.etat');
+    item.div.className = 'envoi';
+    etat.textContent = 'Envoi en cours…';
+    try {
+      await EnvoiVideo.envoyerVideo(item.fichier, {
+        adresse: ADRESSE, cle: cle, prenom: champ.value.trim(), appareil: appareil,
+        surProgres: function (envoye, total) {
+          var pc = total ? Math.floor(envoye * 100 / total) : 100;
+          barre.style.width = pc + '%';
+          etat.textContent = 'Envoi en cours… ' + pc + ' %';
+        },
+        surEtat: function (t) { if (t) etat.textContent = t; }
+      });
+      barre.style.width = '100%';
+      item.div.className = 'envoi recue';
+      etat.textContent = 'Reçue';
+    } catch (e) {
+      item.div.className = 'envoi echec';
+      etat.textContent = 'Échec : ' + (e && e.message ? e.message : 'erreur inconnue');
+      var re = document.createElement('button');
+      re.type = 'button';
+      re.className = 'bouton discret';
+      re.textContent = 'Réessayer';
+      re.addEventListener('click', function () {
+        re.remove();
+        barre.style.width = '0';
+        etat.textContent = 'En attente';
+        file.push(item);
+        suivant();
+      });
+      item.div.appendChild(re);
+    } finally {
+      enCours = false;
+    }
+    suivant();
+  }
+
+  // L'écran qui s'éteint coupe l'envoi : on le garde allumé quand le téléphone le permet.
+  async function garderEcran() {
+    try {
+      if ('wakeLock' in navigator && !verrouEcran) {
+        verrouEcran = await navigator.wakeLock.request('screen');
+        verrouEcran.addEventListener('release', function () { verrouEcran = null; });
+      }
+    } catch (e) {}
+  }
+  function relacherEcran() { try { if (verrouEcran) verrouEcran.release(); } catch (e) {} verrouEcran = null; }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && enCours) garderEcran();
+  });
+  window.addEventListener('beforeunload', function (ev) {
+    if (enCours || file.length) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+})();
+</script>
+</body>
+</html>
