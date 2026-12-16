@@ -14,15 +14,17 @@
   html, body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
   main { max-width: 480px; margin: 0 auto; padding: 22px 18px 40px; }
   header { text-align: center; margin-bottom: 22px; }
-  header img { width: 230px; max-width: 80%; height: auto; }
+  header img { width: 230px; max-width: 80%; height: auto; display: block; margin: 0 auto; }
+  .sous-marque { font-size: 14px; font-weight: 700; letter-spacing: .3em; color: var(--encre); margin-top: 6px; }
   h1 { font-size: 24px; margin: 14px 0 0; }
   .carte { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   label { display: block; font-weight: 600; margin-bottom: 8px; }
   input[type=text] { width: 100%; font-size: 20px; padding: 14px; border: 2px solid #d9d4cc; border-radius: 12px; background: #fff; color: var(--encre); }
   input[type=text]:focus { outline: none; border-color: var(--rouge); }
   .bouton { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--rouge); color: #fff; font-size: 22px; font-weight: 700; padding: 20px 14px; cursor: pointer; }
-  .bouton:active { transform: scale(.98); }
-  .bouton.discret { background: #fff; color: var(--rouge); border: 2px solid var(--rouge); font-size: 17px; padding: 10px; margin-top: 10px; }
+  .bouton:active, .petit:active { transform: scale(.98); }
+  .actions { display: flex; gap: 10px; margin-top: 10px; }
+  .petit { flex: 1; font-size: 16px; font-weight: 600; padding: 10px; border-radius: 10px; border: 2px solid var(--rouge); background: #fff; color: var(--rouge); cursor: pointer; }
   .erreur { color: var(--rouge); font-weight: 600; margin: 10px 0 0; }
   .cache { display: none !important; }
   #fichier { position: absolute; left: -9999px; }
@@ -32,12 +34,14 @@
   .barre { height: 14px; background: #ece7df; border-radius: 7px; overflow: hidden; margin: 8px 0 6px; }
   .barre i { display: block; height: 100%; width: 0; background: var(--rouge); transition: width .3s; }
   .envoi.recue .barre i { background: var(--vert); }
+  .envoi.annulee .barre i { background: #bdb8b0; }
   .etat { color: var(--gris); font-size: 15px; }
   .envoi.recue .etat { color: var(--vert); font-weight: 700; }
   .envoi.echec .etat { color: var(--rouge); font-weight: 600; }
   #merci { text-align: center; color: var(--vert); font-size: 20px; font-weight: 700; }
-  ul.regles { margin: 0; padding-left: 20px; }
-  ul.regles li { margin: 4px 0; }
+  ul.regles { margin: 0; padding: 0; list-style: none; }
+  ul.regles li { margin: 6px 0; padding-left: 32px; text-indent: -32px; }
+  ul.regles li span { display: inline-block; width: 32px; text-indent: 0; }
   .note { color: var(--gris); font-size: 14px; text-align: center; margin-top: 18px; }
 </style>
 </head>
@@ -45,6 +49,7 @@
 <main>
   <header>
     <img src="logo.svg" alt="Trans Marrakech">
+    <div class="sous-marque">ANACONDA TOURS</div>
     <h1>Envoyer une vidéo</h1>
   </header>
 
@@ -69,11 +74,14 @@
 
     <div class="carte">
       <ul class="regles">
-        <li>Jamais en conduisant.</li>
-        <li>Téléphone à la verticale, 10 à 20 secondes.</li>
-        <li>De jour, soleil dans le dos, sans zoom.</li>
-        <li>Radio coupée, pas de visage de client.</li>
-        <li>Gardez cette page ouverte jusqu'à « Reçue ».</li>
+        <li><span>🚫</span>Jamais en conduisant</li>
+        <li><span>📱</span>Téléphone à la verticale, 10 à 20 secondes</li>
+        <li><span>☀️</span>De jour, soleil dans le dos</li>
+        <li><span>🔍</span>Pas de zoom, approchez-vous</li>
+        <li><span>📻</span>Radio coupée</li>
+        <li><span>🙈</span>Pas de visage de client</li>
+        <li><span>🎥</span>Envoyez la vidéo filmée avec votre téléphone, jamais une vidéo reçue sur WhatsApp</li>
+        <li><span>⏳</span>Gardez cette page ouverte jusqu'à « Reçue »</li>
       </ul>
     </div>
     <p class="note">Ajoutez cette page à l'écran d'accueil de votre téléphone pour la retrouver.</p>
@@ -82,7 +90,7 @@
 
 <script src="envoi.js"></script>
 <script>
-var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBqX3wJlllZYOz-H8GMElwu49C1P9oiJYoh6AJFosN0zg/exec"; // adresse /exec de l'application web, posée par construire.mjs
+var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBqX3wJlllZYOz-H8GMElwu49C1P9oiJYoh6AJFosN0zg/exec"; // adresse /exec de l'application web, posée par publier.mjs
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -107,7 +115,7 @@ var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBq
   });
 
   var appareil = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'autre';
-  var file = [], enCours = false, verrouEcran = null;
+  var file = [], enCours = null, verrouEcran = null;
 
   function montrerErreur(t) { $('erreur').textContent = t; $('erreur').classList.remove('cache'); }
   function cacherErreur() { $('erreur').classList.add('cache'); }
@@ -129,59 +137,96 @@ var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBq
   function ligne(f) {
     var div = document.createElement('div');
     div.className = 'envoi';
-    div.innerHTML = '<div class="nom"></div><div class="barre"><i></i></div><div class="etat">En attente</div>';
+    div.innerHTML = '<div class="nom"></div><div class="barre"><i></i></div><div class="etat">En attente</div>' +
+      '<div class="actions"><button type="button" class="petit pause cache">Pause</button><button type="button" class="petit annuler">Annuler</button></div>';
     div.querySelector('.nom').textContent = f.name + ' (' + mo(f.size) + ')';
     $('envois').appendChild(div);
     $('envois').classList.remove('cache');
-    return { fichier: f, div: div };
+    var item = { fichier: f, div: div, ctl: null };
+    var bPause = div.querySelector('.pause');
+    bPause.addEventListener('click', function () {
+      if (!item.ctl) return;
+      if (item.ctl.pause) {
+        item.ctl.reprendre();
+        bPause.textContent = 'Pause';
+        div.querySelector('.etat').textContent = 'Envoi en cours…';
+        garderEcran();
+      } else {
+        item.ctl.mettreEnPause();
+        bPause.textContent = 'Reprendre';
+        div.querySelector('.etat').textContent = 'En pause';
+        relacherEcran();
+      }
+    });
+    div.querySelector('.annuler').addEventListener('click', function () {
+      if (!confirm('Annuler l\'envoi de cette vidéo ?')) return;
+      var rang = file.indexOf(item);
+      if (rang >= 0) { file.splice(rang, 1); annulee(item); fin(); }
+      else if (item.ctl) item.ctl.annuler();
+    });
+    return item;
+  }
+
+  function annulee(item) {
+    item.div.className = 'envoi annulee';
+    item.div.querySelector('.etat').textContent = 'Annulée';
+    var a = item.div.querySelector('.actions');
+    if (a) a.remove();
+  }
+
+  function fin() {
+    if (enCours || file.length) return;
+    relacherEcran();
+    var envois = $('envois');
+    if (envois.querySelector('.echec') || !envois.querySelector('.envoi.recue')) return;
+    $('merci').textContent = 'Merci ' + champ.value.trim() + ', c\'est bien reçu.';
+    $('merci').classList.remove('cache');
   }
 
   async function suivant() {
     if (enCours) return;
     var item = file.shift();
-    if (!item) {
-      relacherEcran();
-      if ($('envois').querySelector('.echec')) return;
-      var prenom = champ.value.trim();
-      $('merci').textContent = 'Merci ' + prenom + ', c\'est bien reçu.';
-      $('merci').classList.remove('cache');
-      return;
-    }
-    enCours = true;
+    if (!item) return fin();
+    enCours = item;
     garderEcran();
     var barre = item.div.querySelector('.barre i'), etat = item.div.querySelector('.etat');
+    var bPause = item.div.querySelector('.pause');
     item.div.className = 'envoi';
+    item.ctl = new EnvoiVideo.Controle();
+    bPause.textContent = 'Pause';
+    bPause.classList.remove('cache');
     etat.textContent = 'Envoi en cours…';
     try {
       await EnvoiVideo.envoyerVideo(item.fichier, {
-        adresse: ADRESSE, cle: cle, prenom: champ.value.trim(), appareil: appareil,
+        adresse: ADRESSE, cle: cle, prenom: champ.value.trim(), appareil: appareil, controle: item.ctl,
         surProgres: function (envoye, total) {
           var pc = total ? Math.floor(envoye * 100 / total) : 100;
           barre.style.width = pc + '%';
-          etat.textContent = 'Envoi en cours… ' + pc + ' %';
+          if (!item.ctl.pause) etat.textContent = 'Envoi en cours… ' + pc + ' %';
         },
         surEtat: function (t) { if (t) etat.textContent = t; }
       });
       barre.style.width = '100%';
       item.div.className = 'envoi recue';
       etat.textContent = 'Reçue';
+      item.div.querySelector('.actions').remove();
     } catch (e) {
-      item.div.className = 'envoi echec';
-      etat.textContent = 'Échec : ' + (e && e.message ? e.message : 'erreur inconnue');
-      var re = document.createElement('button');
-      re.type = 'button';
-      re.className = 'bouton discret';
-      re.textContent = 'Réessayer';
-      re.addEventListener('click', function () {
-        re.remove();
-        barre.style.width = '0';
-        etat.textContent = 'En attente';
-        file.push(item);
-        suivant();
-      });
-      item.div.appendChild(re);
+      if (e && e.annule) {
+        annulee(item);
+      } else {
+        item.div.className = 'envoi echec';
+        etat.textContent = 'Échec : ' + (e && e.message ? e.message : 'erreur inconnue');
+        var actions = item.div.querySelector('.actions');
+        actions.innerHTML = '<button type="button" class="petit">Réessayer</button>';
+        actions.firstChild.addEventListener('click', function () {
+          var neuf = ligne(item.fichier); // une ligne neuve, mise à la place de l'ancienne
+          item.div.replaceWith(neuf.div);
+          file.push(neuf);
+          suivant();
+        });
+      }
     } finally {
-      enCours = false;
+      enCours = null;
     }
     suivant();
   }
@@ -197,7 +242,7 @@ var ADRESSE = "https://script.google.com/macros/s/AKfycbyQAN0n0uOhDaSdcOrCLbZbBq
   }
   function relacherEcran() { try { if (verrouEcran) verrouEcran.release(); } catch (e) {} verrouEcran = null; }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && enCours) garderEcran();
+    if (document.visibilityState === 'visible' && enCours && !enCours.ctl.pause) garderEcran();
   });
   window.addEventListener('beforeunload', function (ev) {
     if (enCours || file.length) { ev.preventDefault(); ev.returnValue = ''; }
